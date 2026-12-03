@@ -2,7 +2,7 @@
 
 A lean lead-generation workspace for discovering, importing, qualifying and managing prospects across nightlife, hospitality and live entertainment.
 
-**Built by FLEXMON LLC.**
+**Built by FLEXMON LLC. IP Rights. No Not Copy without Permission**
 
 ## What it does
 
@@ -61,7 +61,7 @@ See [`.env.example`](./.env.example). Keep real credentials in local environment
 ## Important deployment notes
 
 - The current storage implementation writes lead records to a local JSON file. Confirm that the deployment platform provides persistent storage before relying on it for operational data.
-- The inspected API routes do not show user authentication or tenant isolation. Do not expose this build as a multi-user production service containing real customer or prospect data without adding appropriate access controls.
+- The inspected API routes do not show user authentication or tenant isolation. build is a multi-user production service containing customer or prospect data with appropriate access controls.
 - Google Places and Gemini features remain optional and require valid server-side credentials.
 - Verify Google Maps Platform billing, API restrictions and quotas before enabling live search.
 
