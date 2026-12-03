@@ -1,0 +1,8 @@
+{
+  "name": "Nightlife & Entertainment Leads",
+  "description": "Lead discovery, prospect management, and outreach pipeline for nightlife, hospitality, and entertainment businesses.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
