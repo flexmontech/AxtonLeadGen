@@ -1,51 +1,74 @@
-# Nightlife & Entertainment Leads
+# Axton LeadGen — Nightlife & Hospitality Prospecting
 
-A lean, modular web application for discovering, organizing, and qualifying business leads across hospitality, nightlife, and live entertainment.
+A lean lead-generation workspace for discovering, importing, qualifying and managing prospects across nightlife, hospitality and live entertainment.
 
-## Target Business Categories
+**Built by FLEXMON LLC.**
 
-- Nightclub & Bar
-- Lounge & Cocktail Bar
-- Restaurant & Hospitality
-- Event Venue & Promoter
-- Live Music & Entertainment
-- Hotel & Nightlife
+## What it does
 
-## Operating Modes
+- Manage prospects through a six-stage pipeline: New, Qualified, Contacted, Interested, Converted and Not Interested.
+- Add prospects manually or import them from CSV with column mapping and duplicate handling.
+- Filter, review and export prospect lists.
+- Track data sources and field verification status.
+- Optionally discover businesses using Google Places API (New).
+- Optionally draft tailored B2B outreach using Gemini, on demand.
 
-### Mode 1 — Manual / Import (Enabled by Default)
-Works out of the box without any external API keys:
-- Enter business prospects manually with source tracking and field verification.
-- Import leads from CSV files with column mapping and duplicate detection.
-- Export filtered or full prospect lists to CSV.
-- Manage leads through a 6-stage pipeline (`New`, `Qualified`, `Contacted`, `Interested`, `Converted`, `Not Interested`).
+## Operating modes
 
-### Mode 2 — Google Places API (Optional)
-When `GOOGLE_PLACES_API_KEY` (or `GOOGLE_MAPS_API_KEY`) is configured on the server:
-- Search real businesses by city/location and category via the Places API (New) Text Search endpoint.
-- Automatically records `Google Places API` as the data source and distinguishes verified fields from missing data.
-- Gracefully handles unconfigured keys, API errors, and quota limits without fabricating results.
+### Manual and CSV mode
 
-### On-Demand AI Lead Assistant
-When `GEMINI_API_KEY` is configured on the server:
-- Generates business-specific suitability reasons and tailored introductory outreach drafts only when explicitly requested by the user.
+The core lead-management workflow does not require external API keys. Leads are stored by the server in a local JSON data file.
 
-## Setup & Development
+### Google Places discovery
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Copy `.env.example` to `.env` and add optional API keys as needed:
-   ```bash
-   cp .env.example .env
-   ```
-3. Start the development server on port 3000:
-   ```bash
-   npm run dev
-   ```
-4. Build for production:
-   ```bash
-   npm run build
-   npm start
-   ```
+Configure a server-side `GOOGLE_PLACES_API_KEY` to enable Places search. The key must never be placed in browser code.
+
+### Gemini outreach
+
+Configure a server-side `GEMINI_API_KEY` to enable optional AI-generated outreach drafts.
+
+## Technology
+
+- React and TypeScript
+- Vite
+- Express
+- Google Places API (optional)
+- Google Gemini API (optional)
+
+## Local development
+
+Requirements: Node.js and npm.
+
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
+
+The development server defaults to port 3000.
+
+Production build:
+
+```bash
+npm run build
+npm start
+```
+
+## Environment configuration
+
+See [`.env.example`](./.env.example). Keep real credentials in local environment variables or your hosting provider's secret manager. Never commit populated `.env` files.
+
+## Important deployment notes
+
+- The current storage implementation writes lead records to a local JSON file. Confirm that the deployment platform provides persistent storage before relying on it for operational data.
+- The inspected API routes do not show user authentication or tenant isolation. Do not expose this build as a multi-user production service containing real customer or prospect data without adding appropriate access controls.
+- Google Places and Gemini features remain optional and require valid server-side credentials.
+- Verify Google Maps Platform billing, API restrictions and quotas before enabling live search.
+
+## Project status
+
+This repository contains the application source and setup configuration. Production readiness, hosting persistence, authentication, monitoring and privacy controls should be assessed for the intended deployment before handling live business data.
+
+## Intellectual property
+
+@Flexmon Intellectual Property © FLEXMON LLC. All rights reserved. Proprietary work. Do not copy without prior written permission or signed contract.
