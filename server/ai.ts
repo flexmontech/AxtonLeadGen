@@ -156,3 +156,53 @@ Strict Accuracy Rules:
     throw new AiServiceError(500, 'GEMINI_ERROR', msg);
   }
 }
+
+export async function chatWithAssistant(params: {
+  message: string;
+  history?: { role: 'user' | 'model'; text: string }[];
+  leadsContext?: { total: number; categories: string[]; highFitCount: number };
+}): Promise<string> {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
+    return "I am your Axton LeadGen & iDrink Partner Assistant. To enable live AI responses, configure your GEMINI_API_KEY in server environment variables. I can help you search nightlife venues, qualify leads, and plan outreach!";
+  }
+
+  const ai = new GoogleGenAI({
+    apiKey,
+    httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+  });
+
+  const { message, history = [], leadsContext } = params;
+
+  const systemInstruction = `You are the Axton LeadGen Sales & Partner Assistant for iDrink by Zipoura (www.idrinkapp.com). You help sales reps discover, qualify, and clinch nightlife venues (bars, nightclubs, lounges, hotels, live music venues). Be concise, professional, encouraging, and helpful. Mention iDrink mobile order-ahead, skip-the-wait pickup alerts, and eliminating open bar tabs when relevant.`;
+
+  const contents = [
+    ...history.map((h) => ({
+      role: h.role === 'model' ? ('model' as const) : ('user' as const),
+      parts: [{ text: h.text }],
+    })),
+    {
+      role: 'user' as const,
+      parts: [
+        {
+          text: `Workspace Context: Total Leads=${leadsContext?.total ?? 0}, High Fit Leads=${leadsContext?.highFitCount ?? 0}.\nUser Question: ${message}`,
+        },
+      ],
+    },
+  ];
+
+  try {
+    const response = await ai.models.generateContent({
+      model: 'gemini-4-hydrogen',
+      contents,
+      config: {
+        systemInstruction,
+      },
+    });
+    return response.text?.trim() || "I'm here to help with your venue outreach!";
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'iDrink assistant error';
+    return `iDrink Assistant notice: ${msg}`;
+  }
+}
+

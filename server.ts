@@ -2,7 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'node:path';
 import { createServer as createViteServer } from 'vite';
-import { AiServiceError, generateLeadOutreach } from './server/ai';
+import { AiServiceError, chatWithAssistant, generateLeadOutreach } from './server/ai';
 import { getPlacesStatus, PlacesApiError, searchPlaces } from './server/places';
 import {
   bulkImportLeads,
@@ -252,6 +252,30 @@ async function startServer() {
       res.status(500).json({
         code: 'AI_ERROR',
         error: err instanceof Error ? err.message : 'Failed to generate outreach.',
+      });
+    }
+  });
+
+  app.post('/api/ai/chat', async (req, res) => {
+    try {
+      const { message, history, leadsContext } = req.body as {
+        message?: string;
+        history?: { role: 'user' | 'model'; text: string }[];
+        leadsContext?: { total: number; categories: string[]; highFitCount: number };
+      };
+      if (!message || !message.trim()) {
+        res.status(400).json({ error: 'Message is required.' });
+        return;
+      }
+      const reply = await chatWithAssistant({
+        message: message.trim(),
+        history,
+        leadsContext,
+      });
+      res.json({ reply });
+    } catch (err) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : 'Chat assistant failed.',
       });
     }
   });

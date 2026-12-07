@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { fetchPlacesStatus } from './api/client';
+import { ChatbotWidget } from './components/ChatbotWidget';
 import { CsvImportModal } from './components/CsvImportModal';
 import { DashboardView } from './components/DashboardView';
 import { FindLeadsView } from './components/FindLeadsView';
@@ -797,11 +798,14 @@ export default function App() {
       {toast && (
         <div
           role="status"
-          className="fixed bottom-5 right-5 z-50 px-4 py-2.5 bg-[#5E0F1B] text-white text-xs font-semibold rounded-lg shadow-xl border border-[#F6D36B]/70"
+          className="fixed bottom-20 right-5 z-50 px-4 py-2.5 bg-[#5E0F1B] text-white text-xs font-semibold rounded-lg shadow-xl border border-[#F6D36B]/70"
         >
           {toast}
         </div>
       )}
+
+      {/* AI Chatbot Widget */}
+      <ChatbotWidget leads={leads} />
     </div>
   );
 }

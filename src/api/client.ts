@@ -126,3 +126,15 @@ export async function generateOutreachApi(params: {
     }),
   });
 }
+
+export async function chatWithAssistantApi(params: {
+  message: string;
+  history?: { role: 'user' | 'model'; text: string }[];
+  leadsContext?: { total: number; categories: string[]; highFitCount: number };
+}): Promise<{ reply: string }> {
+  return requestJson('/api/ai/chat', {
+    method: 'POST',
+    body: JSON.stringify(params),
+  });
+}
+
