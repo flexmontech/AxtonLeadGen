@@ -17,6 +17,7 @@ export async function generateLeadOutreach(params: {
   outreachGoal: string;
   senderName: string;
   tone: 'Professional' | 'Consultative' | 'Direct';
+  followUpMode?: 'initial' | 'follow_up';
 }): Promise<AiOutreachDraft> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
@@ -36,7 +37,7 @@ export async function generateLeadOutreach(params: {
     },
   });
 
-  const { lead, outreachGoal, senderName, tone } = params;
+  const { lead, outreachGoal, senderName, tone, followUpMode = 'initial' } = params;
 
   const knownFacts = [
     `Business Name: ${lead.name}`,
@@ -45,13 +46,26 @@ export async function generateLeadOutreach(params: {
     lead.address ? `Address: ${lead.address}` : null,
     lead.website ? `Website: ${lead.website}` : 'Website: Not provided',
     lead.phone ? `Telephone: ${lead.phone}` : 'Telephone: Not provided',
-    lead.contactName ? `Contact Person: ${lead.contactName}${lead.contactRole ? ` (${lead.contactRole})` : ''}` : 'Contact Person: Not provided',
+    lead.contactName
+      ? `Contact Person: ${lead.contactName}${lead.contactRole ? ` (${lead.contactRole})` : ''}`
+      : 'Contact Person: Not provided',
+    typeof lead.rating === 'number'
+      ? `Public Rating: ${lead.rating.toFixed(1)} stars${typeof lead.userRatingCount === 'number' ? ` (${lead.userRatingCount} reviews)` : ''}`
+      : null,
     `Data Source: ${lead.source}`,
     `Verification Status: ${lead.verificationStatus}`,
+    typeof lead.emailsSentCount === 'number' && lead.emailsSentCount > 0
+      ? `Previous Outreach Emails Sent: ${lead.emailsSentCount}${lead.lastEmailSubject ? ` (Last Subject: "${lead.lastEmailSubject}")` : ''}`
+      : null,
     lead.notes ? `User Notes: ${lead.notes}` : null,
   ]
     .filter(Boolean)
     .join('\n');
+
+  const stageInstruction =
+    followUpMode === 'follow_up'
+      ? `Write a warm, concise FOLLOW-UP email (${lead.lastEmailSubject ? `referencing our previous note "${lead.lastEmailSubject}"` : 'checking back in on our earlier outreach'}) that offers a quick 10-minute walkthrough of iDrink (www.idrinkapp.com) and skips repetitive filler. Keep subject prefixed with "Re: " if appropriate.`
+      : `Write an introductory B2B outreach email introducing iDrink by Zipoura.`;
 
   const prompt = `Generate personalized B2B outreach for this hospitality/nightlife business prospect.
 
@@ -59,15 +73,20 @@ Prospect Record:
 ${knownFacts}
 
 Outreach Context:
-- Sender / Organization: ${senderName.trim() || 'Our Team'}
-- Offer / Goal: ${outreachGoal.trim() || 'Introduce partnership and hospitality/nightlife services'}
+- Message Type: ${followUpMode === 'follow_up' ? 'Follow-Up Email' : 'Initial Introduction'}
+- Sender / Organization: ${senderName.trim() || 'Axton Lead Gen · iDrink Partner Team'}
+- Offer / Goal: ${outreachGoal.trim() || 'Introduce iDrink by Zipoura (www.idrinkapp.com) venue partnership for mobile order-ahead drink service, skip-the-line pickup alerts, and bar queue/inventory analytics.'}
 - Requested Tone: ${tone}
 
+Task:
+${stageInstruction}
+
 Strict Accuracy Rules:
-1. Only reference business details explicitly present in the Prospect Record above. Never invent events, capacity, revenue, social handles, or facts not listed.
-2. If contactName is not provided, address the greeting naturally (e.g. "Hello ${lead.name} team,").
-3. Provide 3 concise, business-specific reasons why this prospect is suitable based on its category, location, and known details.
-4. Keep the email concise (under 150 words) and the shortMessage under 60 words.`;
+1. Only reference business details explicitly present in the Prospect Record above. Never invent events, capacity, revenue, social handles, menu items, or facts not listed.
+2. When pitching the Offer / Goal (such as iDrink mobile order-ahead, skip-the-bar-wait pickup, eliminating open tabs behind the bar, or VIP queue & inventory analytics), tie it concretely to the prospect's Business Category, City, and any recorded Notes or Rating.
+3. If contactName is not provided, address the greeting naturally (e.g. "Hello ${lead.name} team,").
+4. Provide 3 concise, business-specific reasons why this prospect is suitable based on its category, location, and known details.
+5. Keep the email concise (under 150 words) with a clear, low-friction call to action, and keep the shortMessage under 60 words for DM/SMS-style follow-up.`;
 
   try {
     const response = await ai.models.generateContent({

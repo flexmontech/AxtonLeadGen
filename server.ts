@@ -10,6 +10,7 @@ import {
   deleteLead,
   mergeLeads,
   readLeads,
+  restoreLeadsIfEmpty,
   updateLead,
 } from './server/storage';
 import type { BusinessCategory, LeadInput } from './src/types/lead';
@@ -64,6 +65,20 @@ async function startServer() {
       res.status(201).json(result);
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to import leads.' });
+    }
+  });
+
+  app.post('/api/leads/restore', async (req, res) => {
+    try {
+      const { leads } = req.body as { leads?: unknown[] };
+      if (!Array.isArray(leads)) {
+        res.status(400).json({ error: 'leads array is required.' });
+        return;
+      }
+      const restored = await restoreLeadsIfEmpty(leads as Parameters<typeof restoreLeadsIfEmpty>[0]);
+      res.json({ leads: restored });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to restore leads.' });
     }
   });
 
@@ -153,37 +168,82 @@ async function startServer() {
   // On-demand AI Lead Assistant
   app.post('/api/ai/outreach', async (req, res) => {
     try {
-      const { leadId, outreachGoal, senderName, tone } = req.body as {
+      const { leadId, lead: clientLead, outreachGoal, senderName, tone, followUpMode } = req.body as {
         leadId?: string;
+        lead?: Record<string, unknown>;
         outreachGoal?: string;
         senderName?: string;
         tone?: 'Professional' | 'Consultative' | 'Direct';
+        followUpMode?: 'initial' | 'follow_up';
       };
 
-      if (!leadId) {
-        res.status(400).json({ error: 'leadId is required.' });
-        return;
+      let targetLead = null;
+      if (clientLead && typeof clientLead.name === 'string' && clientLead.name.trim()) {
+        targetLead = {
+          id: typeof clientLead.id === 'string' ? clientLead.id : leadId ?? 'lead',
+          name: String(clientLead.name).slice(0, 160),
+          category: (typeof clientLead.category === 'string'
+            ? clientLead.category
+            : 'Nightclub & Bar') as BusinessCategory,
+          address: typeof clientLead.address === 'string' ? clientLead.address.slice(0, 260) : '',
+          city: typeof clientLead.city === 'string' ? clientLead.city.slice(0, 120) : '',
+          country: typeof clientLead.country === 'string' ? clientLead.country.slice(0, 120) : '',
+          website: typeof clientLead.website === 'string' ? clientLead.website.slice(0, 500) : '',
+          phone: typeof clientLead.phone === 'string' ? clientLead.phone.slice(0, 60) : '',
+          email: typeof clientLead.email === 'string' ? clientLead.email.slice(0, 160) : '',
+          contactName: typeof clientLead.contactName === 'string' ? clientLead.contactName.slice(0, 120) : '',
+          contactRole: typeof clientLead.contactRole === 'string' ? clientLead.contactRole.slice(0, 120) : '',
+          source: (typeof clientLead.source === 'string' ? clientLead.source : 'Manual Entry') as LeadInput['source'] & string,
+          sourceRef: typeof clientLead.sourceRef === 'string' ? clientLead.sourceRef.slice(0, 200) : '',
+          verificationStatus:
+            clientLead.verificationStatus === 'verified' ||
+            clientLead.verificationStatus === 'partial'
+              ? clientLead.verificationStatus
+              : ('unverified' as const),
+          verifiedFields: Array.isArray(clientLead.verifiedFields) ? clientLead.verifiedFields : [],
+          stage: (typeof clientLead.stage === 'string' ? clientLead.stage : 'New') as LeadInput['stage'] & string,
+          notes: typeof clientLead.notes === 'string' ? clientLead.notes.slice(0, 4000) : '',
+          rating: typeof clientLead.rating === 'number' ? clientLead.rating : null,
+          userRatingCount:
+            typeof clientLead.userRatingCount === 'number' ? clientLead.userRatingCount : null,
+          emailsSentCount:
+            typeof clientLead.emailsSentCount === 'number' ? clientLead.emailsSentCount : 0,
+          lastEmailSubject:
+            typeof clientLead.lastEmailSubject === 'string'
+              ? clientLead.lastEmailSubject.slice(0, 300)
+              : '',
+          createdAt: '',
+          updatedAt: '',
+        };
+      } else if (leadId) {
+        const leads = await readLeads();
+        targetLead = leads.find((l) => l.id === leadId) ?? null;
       }
 
-      const leads = await readLeads();
-      const lead = leads.find((l) => l.id === leadId);
-      if (!lead) {
-        res.status(404).json({ error: 'Prospect not found.' });
+      if (!targetLead) {
+        res.status(400).json({ error: 'Prospect details or leadId are required.' });
         return;
       }
 
       const selectedTone =
         tone === 'Consultative' || tone === 'Direct' ? tone : 'Professional';
+      const selectedMode = followUpMode === 'follow_up' ? 'follow_up' : 'initial';
 
       const draft = await generateLeadOutreach({
-        lead,
+        lead: targetLead as Parameters<typeof generateLeadOutreach>[0]['lead'],
         outreachGoal: outreachGoal ?? '',
         senderName: senderName ?? '',
         tone: selectedTone,
+        followUpMode: selectedMode,
       });
 
-      const savedLead = await updateLead(lead.id, { aiOutreach: draft });
-      res.json({ draft, lead: savedLead });
+      if (!clientLead && leadId) {
+        const savedLead = await updateLead(targetLead.id, { aiOutreach: draft });
+        res.json({ draft, lead: savedLead });
+        return;
+      }
+
+      res.json({ draft });
     } catch (err) {
       if (err instanceof AiServiceError) {
         res.status(err.status).json({ code: err.code, error: err.message });

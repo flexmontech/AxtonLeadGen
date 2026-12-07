@@ -35,6 +35,14 @@ export async function fetchLeads(): Promise<Lead[]> {
   return data.leads;
 }
 
+export async function restoreLeadsApi(leads: Lead[]): Promise<Lead[]> {
+  const data = await requestJson<{ leads: Lead[] }>('/api/leads/restore', {
+    method: 'POST',
+    body: JSON.stringify({ leads }),
+  });
+  return data.leads;
+}
+
 export async function createLead(input: LeadInput): Promise<Lead> {
   const data = await requestJson<{ lead: Lead }>('/api/leads', {
     method: 'POST',
@@ -100,13 +108,21 @@ export async function searchPlacesApi(params: {
 }
 
 export async function generateOutreachApi(params: {
-  leadId: string;
+  lead: Lead;
   outreachGoal: string;
   senderName: string;
   tone: 'Professional' | 'Consultative' | 'Direct';
-}): Promise<{ draft: AiOutreachDraft; lead: Lead }> {
+  followUpMode?: 'initial' | 'follow_up';
+}): Promise<{ draft: AiOutreachDraft; lead?: Lead }> {
   return requestJson('/api/ai/outreach', {
     method: 'POST',
-    body: JSON.stringify(params),
+    body: JSON.stringify({
+      leadId: params.lead.id,
+      lead: params.lead,
+      outreachGoal: params.outreachGoal,
+      senderName: params.senderName,
+      tone: params.tone,
+      followUpMode: params.followUpMode ?? 'initial',
+    }),
   });
 }

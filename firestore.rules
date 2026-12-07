@@ -1,0 +1,257 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'flexmontech@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.displayName is string && data.displayName.size() <= 120
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAiOutreach(draft) {
+      return draft is map
+        && draft.keys().hasAll(['suitabilityReasons', 'subject', 'emailBody', 'shortMessage', 'tone', 'generatedAt'])
+        && draft.keys().hasOnly(['suitabilityReasons', 'subject', 'emailBody', 'shortMessage', 'tone', 'generatedAt'])
+        && draft.suitabilityReasons is list
+        && draft.suitabilityReasons.size() <= 4
+        && (draft.suitabilityReasons.size() < 1 || (draft.suitabilityReasons[0] is string && draft.suitabilityReasons[0].size() <= 400))
+        && (draft.suitabilityReasons.size() < 2 || (draft.suitabilityReasons[1] is string && draft.suitabilityReasons[1].size() <= 400))
+        && (draft.suitabilityReasons.size() < 3 || (draft.suitabilityReasons[2] is string && draft.suitabilityReasons[2].size() <= 400))
+        && (draft.suitabilityReasons.size() < 4 || (draft.suitabilityReasons[3] is string && draft.suitabilityReasons[3].size() <= 400))
+        && draft.subject is string && draft.subject.size() <= 300
+        && draft.emailBody is string && draft.emailBody.size() <= 4000
+        && draft.shortMessage is string && draft.shortMessage.size() <= 1000
+        && draft.tone in ['Professional', 'Consultative', 'Direct']
+        && draft.generatedAt is string && draft.generatedAt.size() <= 64;
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'category', 'address', 'city', 'country',
+          'website', 'phone', 'email', 'contactName', 'contactRole',
+          'source', 'sourceRef', 'verificationStatus', 'verifiedFields',
+          'stage', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'category', 'address', 'city', 'country',
+          'website', 'phone', 'email', 'contactName', 'contactRole',
+          'source', 'sourceRef', 'verificationStatus', 'verifiedFields',
+          'stage', 'notes', 'createdAt', 'updatedAt',
+          'googleMapsUri', 'rating', 'userRatingCount', 'aiOutreach',
+          'followUpStatus', 'nextFollowUpAt', 'followUpNote',
+          'lastEmailedAt', 'lastEmailSubject', 'lastGmailThreadId', 'emailsSentCount'
+        ])
+        && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && data.category in [
+          'Nightclub & Bar',
+          'Lounge & Cocktail Bar',
+          'Restaurant & Hospitality',
+          'Event Venue & Promoter',
+          'Live Music & Entertainment',
+          'Hotel & Nightlife'
+        ]
+        && data.address is string && data.address.size() <= 260
+        && data.city is string && data.city.size() <= 120
+        && data.country is string && data.country.size() <= 120
+        && data.website is string && data.website.size() <= 500
+        && data.phone is string && data.phone.size() <= 60
+        && data.email is string && data.email.size() <= 160
+        && data.contactName is string && data.contactName.size() <= 120
+        && data.contactRole is string && data.contactRole.size() <= 120
+        && data.source in ['Manual Entry', 'CSV Import', 'Google Places API']
+        && data.sourceRef is string && data.sourceRef.size() <= 200
+        && data.verificationStatus in ['verified', 'partial', 'unverified']
+        && data.verifiedFields is list
+        && data.verifiedFields.size() <= 6
+        && data.verifiedFields.hasOnly(['name', 'address', 'phone', 'website', 'email', 'contactName'])
+        && data.stage in ['New', 'Qualified', 'Contacted', 'Interested', 'Converted', 'Not Interested']
+        && data.notes is string && data.notes.size() <= 4000
+        && (!('googleMapsUri' in data) || (data.googleMapsUri is string && data.googleMapsUri.size() <= 500))
+        && (!('rating' in data) || data.rating == null || (data.rating is number && data.rating >= 0 && data.rating <= 5))
+        && (!('userRatingCount' in data) || data.userRatingCount == null || (data.userRatingCount is int && data.userRatingCount >= 0 && data.userRatingCount <= 1000000))
+        && (!('aiOutreach' in data) || isValidAiOutreach(data.aiOutreach))
+        && (!('followUpStatus' in data) || data.followUpStatus in ['none', 'scheduled', 'sent', 'completed'])
+        && (!('nextFollowUpAt' in data) || (data.nextFollowUpAt is string && data.nextFollowUpAt.size() <= 64))
+        && (!('followUpNote' in data) || (data.followUpNote is string && data.followUpNote.size() <= 500))
+        && (!('lastEmailedAt' in data) || (data.lastEmailedAt is string && data.lastEmailedAt.size() <= 64))
+        && (!('lastEmailSubject' in data) || (data.lastEmailSubject is string && data.lastEmailSubject.size() <= 300))
+        && (!('lastGmailThreadId' in data) || (data.lastGmailThreadId is string && data.lastGmailThreadId.size() <= 128))
+        && (!('emailsSentCount' in data) || (data.emailsSentCount is int && data.emailsSentCount >= 0 && data.emailsSentCount <= 10000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEmailLog(data, pathLeadId) {
+      return data.keys().hasAll([
+          'ownerId', 'leadId', 'to', 'subject', 'body', 'kind',
+          'gmailMessageId', 'gmailThreadId', 'sentByEmail',
+          'followUpScheduledFor', 'sentAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'leadId', 'to', 'subject', 'body', 'kind',
+          'gmailMessageId', 'gmailThreadId', 'sentByEmail',
+          'followUpScheduledFor', 'sentAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.leadId)
+        && data.leadId == pathLeadId
+        && data.to is string && data.to.size() >= 3 && data.to.size() <= 160
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 300
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 6000
+        && data.kind in ['initial', 'follow_up', 'custom']
+        && data.gmailMessageId is string && data.gmailMessageId.size() <= 128
+        && data.gmailThreadId is string && data.gmailThreadId.size() <= 128
+        && data.sentByEmail is string && data.sentByEmail.size() <= 160
+        && data.followUpScheduledFor is string && data.followUpScheduledFor.size() <= 64
+        && data.sentAt is timestamp;
+    }
+
+    // --- Collection Match Blocks ---
+
+    // Startup connection check document
+    match /test/connection {
+      allow get: if isSignedIn();
+      allow list, create, update, delete: if false;
+    }
+
+    // Admin registry (read-only from client SDKs)
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser() && isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // Isolated User Profiles (PII protected)
+    match /users/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUser(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUser(incoming())
+        && (isOwner(userId) || isAdmin())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'photoURL', 'updatedAt'])
+        );
+      allow delete: if false;
+    }
+
+    // Venue Prospects & Pipeline
+    match /leads/{leadId} {
+      allow get: if isVerifiedUser() && isValidId(leadId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(leadId)
+        && isValidLead(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(leadId)
+        && isValidLead(incoming())
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          // Action 1: Edit prospect details, notes, or merge duplicates
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'category', 'address', 'city', 'country',
+            'website', 'phone', 'email', 'contactName', 'contactRole',
+            'source', 'sourceRef', 'verificationStatus', 'verifiedFields',
+            'stage', 'notes', 'googleMapsUri', 'rating', 'userRatingCount',
+            'aiOutreach', 'followUpStatus', 'nextFollowUpAt', 'followUpNote', 'updatedAt'
+          ]) ||
+          // Action 2: Move pipeline stage
+          incoming().diff(existing()).affectedKeys().hasOnly(['stage', 'updatedAt']) ||
+          // Action 3: Save generated AI outreach draft
+          incoming().diff(existing()).affectedKeys().hasOnly(['aiOutreach', 'updatedAt']) ||
+          // Action 4: Record Gmail send & schedule follow-up
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'stage', 'followUpStatus', 'nextFollowUpAt', 'followUpNote',
+            'lastEmailedAt', 'lastEmailSubject', 'lastGmailThreadId',
+            'emailsSentCount', 'updatedAt'
+          ]) ||
+          // Action 5: Update follow-up reminder only
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'followUpStatus', 'nextFollowUpAt', 'followUpNote', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isValidId(leadId) && (existing().ownerId == request.auth.uid || isAdmin());
+
+      // Master-Gated Email & Follow-Up Audit Logs
+      match /emailLogs/{logId} {
+        allow get: if isVerifiedUser()
+          && isValidId(leadId)
+          && isValidId(logId)
+          && (get(/databases/$(database)/documents/leads/$(leadId)).data.ownerId == request.auth.uid || isAdmin());
+        allow list: if isVerifiedUser()
+          && isValidId(leadId)
+          && (get(/databases/$(database)/documents/leads/$(leadId)).data.ownerId == request.auth.uid || isAdmin());
+        allow create: if isVerifiedUser()
+          && isValidId(leadId)
+          && isValidId(logId)
+          && isValidEmailLog(incoming(), leadId)
+          && incoming().sentAt == request.time
+          && exists(/databases/$(database)/documents/leads/$(leadId))
+          && (get(/databases/$(database)/documents/leads/$(leadId)).data.ownerId == request.auth.uid || isAdmin());
+        allow update, delete: if false;
+      }
+    }
+  }
+}

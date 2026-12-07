@@ -1,0 +1,284 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated workspace user profile isolated by UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Hospitality and nightlife partner venue prospect with pipeline stage, AI outreach draft, and email follow-up tracking.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Nightclub & Bar",
+            "Lounge & Cocktail Bar",
+            "Restaurant & Hospitality",
+            "Event Venue & Promoter",
+            "Live Music & Entertainment",
+            "Hotel & Nightlife"
+          ]
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 260
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "country": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "website": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "contactName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "contactRole": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "source": {
+          "type": "string",
+          "enum": ["Manual Entry", "CSV Import", "Google Places API"]
+        },
+        "sourceRef": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["verified", "partial", "unverified"]
+        },
+        "verifiedFields": {
+          "type": "array"
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "New",
+            "Qualified",
+            "Contacted",
+            "Interested",
+            "Converted",
+            "Not Interested"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "googleMapsUri": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "rating": {
+          "type": "number"
+        },
+        "userRatingCount": {
+          "type": "integer"
+        },
+        "aiOutreach": {
+          "type": "object"
+        },
+        "followUpStatus": {
+          "type": "string",
+          "enum": ["none", "scheduled", "sent", "completed"]
+        },
+        "nextFollowUpAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "followUpNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "lastEmailedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "lastEmailSubject": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "lastGmailThreadId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "emailsSentCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "category",
+        "address",
+        "city",
+        "country",
+        "website",
+        "phone",
+        "email",
+        "contactName",
+        "contactRole",
+        "source",
+        "sourceRef",
+        "verificationStatus",
+        "verifiedFields",
+        "stage",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EmailLog": {
+      "title": "EmailLog",
+      "description": "Immutable log of outreach and follow-up emails sent via Gmail for a lead.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "leadId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "to": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 6000
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["initial", "follow_up", "custom"]
+        },
+        "gmailMessageId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "gmailThreadId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "sentByEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "followUpScheduledFor": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "sentAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "leadId",
+        "to",
+        "subject",
+        "body",
+        "kind",
+        "gmailMessageId",
+        "gmailThreadId",
+        "sentByEmail",
+        "followUpScheduledFor",
+        "sentAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profile (owner-only PII access)"
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Venue prospect records, pipeline status, AI outreach drafts, and follow-up schedules"
+    },
+    "/leads/{leadId}/emailLogs/{logId}": {
+      "schema": { "$ref": "#/entities/EmailLog" },
+      "description": "Immutable sent Gmail outreach and follow-up audit logs scoped to parent lead"
+    }
+  }
+}

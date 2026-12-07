@@ -87,25 +87,25 @@ export function CsvImportModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#24060B]/60 backdrop-blur-[2px] p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="csv-import-title"
     >
-      <div className="w-full max-w-2xl bg-[#121722] border border-[#1E2638] rounded-xl shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#1E2638]">
+      <div className="w-full max-w-2xl bg-[#FFFDFB] border border-[#C8949E] rounded-xl shadow-2xl overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#8A2331] bg-gradient-to-r from-[#6E1220] to-[#8C1D2E] text-white">
           <div>
-            <h2 id="csv-import-title" className="text-lg font-semibold text-slate-50">
+            <h2 id="csv-import-title" className="text-lg font-semibold text-white">
               Import Leads from CSV
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-[#FFE7A3] mt-0.5">
               Mode 1 offline discovery · Imported records are marked unverified until reviewed.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-100 rounded-lg hover:bg-slate-800 transition-colors"
+            className="p-2 text-white/85 hover:text-white rounded-lg hover:bg-white/15 transition-colors"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -113,12 +113,12 @@ export function CsvImportModal({
         </div>
 
         <div className="p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0E131D] border border-[#1E2638] rounded-lg p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-[#FBF0D6] border border-[#D9B14C] rounded-lg p-4">
             <div className="flex items-center gap-3">
-              <FileSpreadsheet className="w-5 h-5 text-amber-400 shrink-0" />
+              <FileSpreadsheet className="w-5 h-5 text-[#7C4D00] shrink-0" />
               <div>
-                <p className="text-sm font-medium text-slate-100">Standard CSV Format</p>
-                <p className="text-xs text-slate-400">
+                <p className="text-sm font-semibold text-[#180408]">Standard CSV Format</p>
+                <p className="text-xs text-[#381018]">
                   Columns: name, category, address, city, country, website, phone, email, contactName, notes
                 </p>
               </div>
@@ -126,9 +126,9 @@ export function CsvImportModal({
             <button
               type="button"
               onClick={handleDownloadTemplate}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-200 bg-[#121722] border border-[#1E2638] rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#180408] bg-white border border-[#B9828D] rounded-lg hover:bg-[#F6E4E7] transition-colors whitespace-nowrap shrink-0"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-3.5 h-3.5 text-[#9E1424]" />
               <span>Download Template</span>
             </button>
           </div>
@@ -144,50 +144,50 @@ export function CsvImportModal({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="w-full flex flex-col items-center justify-center gap-2 py-8 px-4 border border-dashed border-[#2C364F] rounded-lg bg-[#0A0D14] hover:bg-[#0E131D] transition-colors text-center"
+              className="w-full flex flex-col items-center justify-center gap-2 py-8 px-4 border-2 border-dashed border-[#B9828D] rounded-lg bg-[#F9EBEE] hover:bg-[#F4DCE1] transition-colors text-center"
             >
-              <Upload className="w-6 h-6 text-amber-400" />
-              <span className="text-sm font-medium text-slate-100">
+              <Upload className="w-6 h-6 text-[#9E1424]" />
+              <span className="text-sm font-semibold text-[#180408]">
                 {fileName ? `Selected: ${fileName}` : 'Choose a CSV file to preview'}
               </span>
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-[#381018]">
                 Supports UTF-8 CSV with business name and optional contact details
               </span>
             </button>
           </div>
 
           {parsedLeads.length > 0 && (
-            <div className="space-y-4 border-t border-[#1E2638] pt-4">
+            <div className="space-y-4 border-t border-[#DFC0C6] pt-4">
               <div className="grid grid-cols-3 gap-4">
-                <div className="p-3 bg-[#0E131D] border border-[#1E2638] rounded-lg">
-                  <div className="text-xs text-slate-400">Valid rows</div>
-                  <div className="text-lg font-semibold font-mono tabular-nums text-slate-100">
+                <div className="p-3 bg-[#F6E4E7] border border-[#C8949E] rounded-lg">
+                  <div className="text-xs font-medium text-[#381018]">Valid rows</div>
+                  <div className="text-lg font-semibold font-mono tabular-nums text-[#180408]">
                     {parsedLeads.length}
                   </div>
                 </div>
-                <div className="p-3 bg-[#0E131D] border border-[#1E2638] rounded-lg">
-                  <div className="text-xs text-slate-400">Potential duplicates</div>
-                  <div className="text-lg font-semibold font-mono tabular-nums text-amber-400">
+                <div className="p-3 bg-[#FBF0D6] border border-[#D9B14C] rounded-lg">
+                  <div className="text-xs font-medium text-[#4F3000]">Potential duplicates</div>
+                  <div className="text-lg font-semibold font-mono tabular-nums text-[#7C4D00]">
                     {duplicateCount}
                   </div>
                 </div>
-                <div className="p-3 bg-[#0E131D] border border-[#1E2638] rounded-lg">
-                  <div className="text-xs text-slate-400">Skipped blank rows</div>
-                  <div className="text-lg font-semibold font-mono tabular-nums text-slate-300">
+                <div className="p-3 bg-[#F6E4E7] border border-[#C8949E] rounded-lg">
+                  <div className="text-xs font-medium text-[#381018]">Skipped blank rows</div>
+                  <div className="text-lg font-semibold font-mono tabular-nums text-[#180408]">
                     {skippedRows}
                   </div>
                 </div>
               </div>
 
               {detectedHeaders.length > 0 && (
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-[#381018]">
                   Detected columns: {detectedHeaders.join(' · ')}
                 </p>
               )}
 
               {duplicateCount > 0 && (
-                <div className="p-3 bg-amber-950/40 border border-amber-700/50 rounded-lg space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-medium text-amber-300">
+                <div className="p-3 bg-[#FBF0D6] border border-[#D9B14C] rounded-lg space-y-2">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#6E4400]">
                     <AlertTriangle className="w-4 h-4 shrink-0" />
                     <span>
                       {duplicateCount} row{duplicateCount === 1 ? '' : 's'} match existing prospects
@@ -199,8 +199,8 @@ export function CsvImportModal({
                       onClick={() => setStrategy('skip')}
                       className={`px-3 py-2 text-xs font-medium rounded-md border text-left transition-colors ${
                         strategy === 'skip'
-                          ? 'bg-amber-500 text-slate-950 border-amber-500 font-semibold'
-                          : 'bg-[#121722] text-slate-200 border-[#1E2638] hover:bg-slate-800'
+                          ? 'bg-[#9E1424] text-white border-[#9E1424] font-semibold'
+                          : 'bg-white text-[#180408] border-[#B9828D] hover:bg-[#F6E4E7]'
                       }`}
                     >
                       Skip duplicates
@@ -210,8 +210,8 @@ export function CsvImportModal({
                       onClick={() => setStrategy('update')}
                       className={`px-3 py-2 text-xs font-medium rounded-md border text-left transition-colors ${
                         strategy === 'update'
-                          ? 'bg-amber-500 text-slate-950 border-amber-500 font-semibold'
-                          : 'bg-[#121722] text-slate-200 border-[#1E2638] hover:bg-slate-800'
+                          ? 'bg-[#9E1424] text-white border-[#9E1424] font-semibold'
+                          : 'bg-white text-[#180408] border-[#B9828D] hover:bg-[#F6E4E7]'
                       }`}
                     >
                       Fill missing fields
@@ -221,8 +221,8 @@ export function CsvImportModal({
                       onClick={() => setStrategy('import_all')}
                       className={`px-3 py-2 text-xs font-medium rounded-md border text-left transition-colors ${
                         strategy === 'import_all'
-                          ? 'bg-amber-500 text-slate-950 border-amber-500 font-semibold'
-                          : 'bg-[#121722] text-slate-200 border-[#1E2638] hover:bg-slate-800'
+                          ? 'bg-[#9E1424] text-white border-[#9E1424] font-semibold'
+                          : 'bg-white text-[#180408] border-[#B9828D] hover:bg-[#F6E4E7]'
                       }`}
                     >
                       Import all anyway
@@ -231,23 +231,23 @@ export function CsvImportModal({
                 </div>
               )}
 
-              <div className="max-h-40 overflow-y-auto border border-[#1E2638] rounded-lg">
+              <div className="max-h-40 overflow-y-auto border border-[#C8949E] rounded-lg bg-white">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#0E131D] text-slate-400 border-b border-[#1E2638]">
+                  <thead className="bg-[#F6E4E7] text-[#381018] border-b border-[#C8949E]">
                     <tr>
-                      <th className="py-2 px-3 font-medium">Business</th>
-                      <th className="py-2 px-3 font-medium">Category</th>
-                      <th className="py-2 px-3 font-medium">City</th>
-                      <th className="py-2 px-3 font-medium">Contact</th>
+                      <th className="py-2 px-3 font-semibold">Business</th>
+                      <th className="py-2 px-3 font-semibold">Category</th>
+                      <th className="py-2 px-3 font-semibold">City</th>
+                      <th className="py-2 px-3 font-semibold">Contact</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#1E2638]/70">
+                  <tbody className="divide-y divide-[#DFC0C6]">
                     {parsedLeads.slice(0, 6).map((item, idx) => (
                       <tr key={`${item.name}-${idx}`}>
-                        <td className="py-2 px-3 font-medium text-slate-100">{item.name}</td>
-                        <td className="py-2 px-3 text-slate-300">{item.category}</td>
-                        <td className="py-2 px-3 text-slate-300">{item.city || '—'}</td>
-                        <td className="py-2 px-3 text-slate-300">
+                        <td className="py-2 px-3 font-semibold text-[#180408]">{item.name}</td>
+                        <td className="py-2 px-3 text-[#381018]">{item.category}</td>
+                        <td className="py-2 px-3 text-[#381018]">{item.city || '—'}</td>
+                        <td className="py-2 px-3 text-[#381018]">
                           {item.phone || item.website || item.email || 'Missing'}
                         </td>
                       </tr>
@@ -259,17 +259,17 @@ export function CsvImportModal({
           )}
 
           {error && (
-            <p className="text-xs text-rose-300 bg-rose-950/40 border border-rose-700/60 rounded-lg px-3 py-2">
+            <p className="text-xs font-medium text-rose-900 bg-rose-50 border border-rose-300 rounded-lg px-3 py-2">
               {error}
             </p>
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-3 px-6 py-4 bg-[#0E131D] border-t border-[#1E2638]">
+        <div className="flex items-center justify-end gap-3 px-6 py-4 bg-[#F6E4E7] border-t border-[#C8949E]">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-medium text-slate-200 bg-[#121722] border border-[#1E2638] rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+            className="px-4 py-2 text-xs font-semibold text-[#180408] bg-white border border-[#B9828D] rounded-lg hover:bg-[#F9EBEE] transition-colors whitespace-nowrap shrink-0"
           >
             Cancel
           </button>
@@ -277,7 +277,7 @@ export function CsvImportModal({
             type="button"
             disabled={parsedLeads.length === 0 || isImporting}
             onClick={handleImport}
-            className="px-4 py-2 text-xs font-semibold text-slate-950 bg-amber-500 rounded-lg hover:bg-amber-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0"
+            className="px-4 py-2 text-xs font-semibold text-white bg-[#9E1424] rounded-lg hover:bg-[#820F1C] disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0"
           >
             {isImporting ? 'Importing...' : `Import ${parsedLeads.length || ''} Prospects`}
           </button>

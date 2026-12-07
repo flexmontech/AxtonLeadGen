@@ -225,6 +225,24 @@ export async function bulkImportLeads(
   });
 }
 
+export async function restoreLeadsIfEmpty(backupLeads: Lead[]): Promise<Lead[]> {
+  return withWriteLock(async () => {
+    const existing = await readLeads();
+    if (existing.length > 0) {
+      return existing;
+    }
+    const valid = backupLeads.filter(
+      (item): item is Lead =>
+        Boolean(item && typeof item.id === 'string' && typeof item.name === 'string' && item.name.trim()),
+    );
+    if (valid.length === 0) {
+      return existing;
+    }
+    await writeLeadsAtomic(valid);
+    return valid;
+  });
+}
+
 export async function updateLead(
   id: string,
   patch: Partial<Lead>,

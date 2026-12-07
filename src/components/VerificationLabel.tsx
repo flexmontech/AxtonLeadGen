@@ -9,7 +9,7 @@ interface VerificationLabelProps {
 export function VerificationLabel({ status, compact = false }: VerificationLabelProps) {
   if (status === 'verified') {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400 whitespace-nowrap">
+      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 whitespace-nowrap">
         <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
         <span>{compact ? 'Verified' : 'Verified details'}</span>
       </span>
@@ -17,14 +17,14 @@ export function VerificationLabel({ status, compact = false }: VerificationLabel
   }
   if (status === 'partial') {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400 whitespace-nowrap">
+      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7C4D00] whitespace-nowrap">
         <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
         <span>{compact ? 'Partial' : 'Partial · missing fields'}</span>
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 whitespace-nowrap">
+    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#56202C] whitespace-nowrap">
       <HelpCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
       <span>{compact ? 'Unverified' : 'Unverified entry'}</span>
     </span>

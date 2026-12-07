@@ -38,6 +38,10 @@ export type VerifiableField =
   | 'email'
   | 'contactName';
 
+export type FollowUpStatus = 'none' | 'scheduled' | 'sent' | 'completed';
+
+export type EmailLogKind = 'initial' | 'follow_up' | 'custom';
+
 export interface AiOutreachDraft {
   suitabilityReasons: string[];
   subject: string;
@@ -47,8 +51,24 @@ export interface AiOutreachDraft {
   generatedAt: string;
 }
 
+export interface EmailLog {
+  id: string;
+  ownerId: string;
+  leadId: string;
+  to: string;
+  subject: string;
+  body: string;
+  kind: EmailLogKind;
+  gmailMessageId: string;
+  gmailThreadId: string;
+  sentByEmail: string;
+  followUpScheduledFor: string;
+  sentAt: string;
+}
+
 export interface Lead {
   id: string;
+  ownerId?: string;
   name: string;
   category: BusinessCategory;
   address: string;
@@ -69,6 +89,13 @@ export interface Lead {
   rating?: number | null;
   userRatingCount?: number | null;
   aiOutreach?: AiOutreachDraft;
+  followUpStatus?: FollowUpStatus;
+  nextFollowUpAt?: string;
+  followUpNote?: string;
+  lastEmailedAt?: string;
+  lastEmailSubject?: string;
+  lastGmailThreadId?: string;
+  emailsSentCount?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -93,6 +120,9 @@ export interface LeadInput {
   googleMapsUri?: string;
   rating?: number | null;
   userRatingCount?: number | null;
+  followUpStatus?: FollowUpStatus;
+  nextFollowUpAt?: string;
+  followUpNote?: string;
 }
 
 export interface DiscoveredPlace {
