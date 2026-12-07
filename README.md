@@ -1,8 +1,11 @@
+@Flexmon Intellectual Property © FLEXMON LLC. **www.info@flexmon.tech.**  
+All rights reserved. Intellectual proprietary work, do not copy without prior written permission or signed contract.
+
+---
+
 # Axton LeadGen — Nightlife & Hospitality Prospecting
 
 A lean lead-generation workspace for discovering, importing, qualifying and managing prospects across nightlife, hospitality and live entertainment.
-
-**Built by FLEXMON LLC. IP Rights. No Not Copy without Permission**
 
 ## What it does
 
@@ -69,6 +72,3 @@ See [`.env.example`](./.env.example). Keep real credentials in local environment
 
 This repository contains the application source and setup configuration. Production readiness, hosting persistence, authentication, monitoring and privacy controls should be assessed for the intended deployment before handling live business data.
 
-## Intellectual property
-
-@Flexmon Intellectual Property © FLEXMON LLC. All rights reserved. Proprietary work. Do not copy without prior written permission or signed contract.
