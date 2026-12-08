@@ -1,10 +1,10 @@
 @Flexmon Intellectual Property © FLEXMON LLC. All rights reserved. Proprietary work. Do not copy without prior written permission or signed contract.
 
-# Axton LeadGen
+# iDrinkLeadGen
 
 **Portfolio division:** Sales Intelligence & Lead Generation
 
-**Repository:** iDrinkSalesLead (repository slug retained for continuity).
+**Repository:** iDrink Sales Lead.
 
 A lean lead-generation workspace for discovering, importing, qualifying and managing prospects across nightlife, hospitality and live entertainment.
 
@@ -37,6 +37,7 @@ Configure a server-side `GEMINI_API_KEY` to enable optional AI-generated outreac
 - Vite and Express
 - Google Places API (optional)
 - Google Gemini API (optional)
+- AI Agents: Search, Lead, Email, Market Watch, Communications.
 
 ## Local development
 
