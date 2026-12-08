@@ -148,14 +148,14 @@ export function DashboardView({
         <div className="relative z-10 w-full p-6 sm:p-8 flex flex-col xl:flex-row xl:items-center justify-between gap-8">
           <div className="max-w-2xl space-y-3">
             <p className="text-xs font-semibold text-[#FFE7A3]">
-              iDrink by Zipoura · Hospitality &amp; Nightlife Partner Outreach
+              iDrinkapp · Hospitality &amp; Nightlife Lead Generator + Outreach
             </p>
             <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white text-balance">
-              Partner Venue Discovery &amp; Sales Workspace
+              Lead Discovery Sales Workspace
             </h1>
             <p className="text-sm text-[#FFEFF2] leading-relaxed max-w-xl">
-              Find bars, cocktail lounges, nightclubs, live music spaces, and hotel nightlife venues ready to join the{' '}
-              <span className="text-[#FFE7A3] font-semibold">iDrink</span> order-ahead mobile network on the Apple App Store.
+              Find bars, lounges, nightclubs, restuarants, live music spots, and hotel nightlife venues ready to join the{' '}
+              <span className="text-[#FFE7A3] font-semibold">iDrink</span> #skip-the-wait network.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -216,7 +216,7 @@ export function DashboardView({
               target="_blank"
               rel="noopener noreferrer"
               title="View iDrinkapp: Skip the Wait on the Apple App Store"
-              className="group block w-[124px] aspect-[9/19.5] rounded-2xl overflow-hidden border-2 border-white/75 bg-[#24060B] shadow-xl translate-y-2 transition-transform duration-200 hover:translate-y-1"
+              className="group block w-[124px] aspect-[9/19.5] rounded-2xl overflow-hidden border-2 border-white/75 bg-[#24060B] shadow-xl transition-transform duration-200 hover:-translate-y-1"
             >
               {!brokenImages['hero-home'] ? (
                 <img
