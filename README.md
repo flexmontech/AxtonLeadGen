@@ -1,13 +1,14 @@
-@Flexmon Intellectual Property © FLEXMON LLC. **www.info@flexmon.tech.**  
-All rights reserved. Intellectual proprietary work, do not copy without prior written permission or signed contract.
+@Flexmon Intellectual Property © FLEXMON LLC. All rights reserved. Proprietary work. Do not copy without prior written permission or signed contract.
 
----
+# Axton LeadGen
 
-# Axton LeadGen — Nightlife & Hospitality Prospecting
+**Portfolio division:** Sales Intelligence & Lead Generation
+
+**Repository:** iDrinkSalesLead (repository slug retained for continuity).
 
 A lean lead-generation workspace for discovering, importing, qualifying and managing prospects across nightlife, hospitality and live entertainment.
 
-## What it does
+## Core capabilities
 
 - Manage prospects through a six-stage pipeline: New, Qualified, Contacted, Interested, Converted and Not Interested.
 - Add prospects manually or import them from CSV with column mapping and duplicate handling.
@@ -16,7 +17,7 @@ A lean lead-generation workspace for discovering, importing, qualifying and mana
 - Optionally discover businesses using Google Places API (New).
 - Optionally draft tailored B2B outreach using Gemini, on demand.
 
-## Operating modes
+## Operating modes and integrations
 
 ### Manual and CSV mode
 
@@ -33,8 +34,7 @@ Configure a server-side `GEMINI_API_KEY` to enable optional AI-generated outreac
 ## Technology
 
 - React and TypeScript
-- Vite
-- Express
+- Vite and Express
 - Google Places API (optional)
 - Google Gemini API (optional)
 
@@ -57,18 +57,14 @@ npm run build
 npm start
 ```
 
-## Environment configuration
-
-See [`.env.example`](./.env.example). Keep real credentials in local environment variables or your hosting provider's secret manager. Never commit populated `.env` files.
-
-## Important deployment notes
+## Data, security and deployment
 
 - The current storage implementation writes lead records to a local JSON file. Confirm that the deployment platform provides persistent storage before relying on it for operational data.
-- The inspected API routes do not show user authentication or tenant isolation. build is a multi-user production service containing customer or prospect data with appropriate access controls.
-- Google Places and Gemini features remain optional and require valid server-side credentials.
+- The inspected API routes do not show user authentication or tenant isolation. Do not deploy this as a multi-user production service containing customer or prospect data without appropriate access controls.
+- Google Places and Gemini features are optional and require valid server-side credentials.
 - Verify Google Maps Platform billing, API restrictions and quotas before enabling live search.
+- Keep real credentials in local environment variables or your hosting provider's secret manager. Never commit populated `.env` files.
 
 ## Project status
 
-This repository contains the application source and setup configuration. Production readiness, hosting persistence, authentication, monitoring and privacy controls should be assessed for the intended deployment before handling live business data.
-
+**Application source / MVP.** Production readiness, hosting persistence, authentication, monitoring and privacy controls should be assessed for the intended deployment before handling live business data.
