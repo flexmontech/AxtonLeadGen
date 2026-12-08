@@ -1,10 +1,12 @@
 @Flexmon Intellectual Property © FLEXMON LLC. All rights reserved. Proprietary work. Do not copy without prior written permission or signed contract.
 
-# iDrinkLeadGen
+# Axton LeadGen
+
+**Live application:** https://axton-lead-gen.ai.studio
 
 **Portfolio division:** Sales Intelligence & Lead Generation
 
-**Repository:** iDrink Sales Lead.
+**Repository:** iDrinkSalesLead (repository slug retained for continuity).
 
 A lean lead-generation workspace for discovering, importing, qualifying and managing prospects across nightlife, hospitality and live entertainment.
 
